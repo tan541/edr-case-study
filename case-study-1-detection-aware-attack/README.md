@@ -21,6 +21,12 @@ const PAYLOAD_BYTES: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/payload.b
 ```
 This avoids leaving separate files on disk during transport or download phases.
 
+#### Real-world Trigger Vectors (How an Employee triggers this)
+In a realistic enterprise security audit, a normal employee is manipulated into executing the loader binary (`agent`) via several standard entryways:
+1. **Phishing & Social Engineering**: An employee receives a simulated phishing email posing as internal IT support requesting them to run a "system health check" or "network diagnostic tool". The employee downloads and extracts a zipped archive containing the compiled executable (`agent`), running it directly under user permissions.
+2. **Software Supply Chain / Developer Poisoning**: For engineering personnel, this attack can be triggered via **dependency confusion** or compromised open-source libraries. For instance, if a developer imports a compromised library or builds a cloned repository containing a malicious build script (`build.rs`), Cargo will automatically execute the compile-time hooks during `cargo build` or `cargo test` workflows, initiating the loader completely in the background without explicitly running a separate binary.
+3. **Internal Tools Hijacking**: Attackers compromise shared network shares, internal Wiki download links, or developer setups to replace a commonly used local utility (e.g., an environment configuration script or deployment helper) with the backdoored loader. When the employee runs their daily tool, the agent executes silently.
+
 ### Executing the payload
 Executing the payload uses a **fileless execution** approach. Rather than writing the file to disk (which triggers traditional EDR filesystem hooks and static signatures), we allocate a virtual file memory descriptor:
 ```rust
