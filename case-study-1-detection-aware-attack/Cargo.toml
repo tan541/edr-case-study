@@ -1,0 +1,6 @@
+[workspace]
+members = [
+    "agent",
+    "payload",
+]
+resolver = "2"
